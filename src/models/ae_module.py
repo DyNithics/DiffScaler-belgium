@@ -1,7 +1,6 @@
 import torch
 from torch import nn
-from lightning import LightningModule
-
+from pytorch_lightning import LightningModule
 
 def kl_from_standard_normal(mean, log_var):
     kl = 0.5 * (log_var.exp() + mean.square() - 1.0 - log_var)

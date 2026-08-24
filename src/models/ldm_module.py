@@ -11,7 +11,7 @@ https://github.com/CompVis/taming-transformers
 import torch
 import torch.nn as nn
 import numpy as np
-from lightning import LightningModule
+from pytorch_lightning import LightningModule
 from contextlib import contextmanager
 from functools import partial
 
@@ -70,7 +70,7 @@ class LatentDiffusion(LightningModule):
         self.denoiser = denoiser
         self.autoencoder = autoencoder.requires_grad_(False)
         if ae_load_state_file is not None:
-            self.autoencoder.load_state_dict(torch.load(ae_load_state_file)["state_dict"])
+            self.autoencoder.load_state_dict(torch.load(ae_load_state_file, map_location=torch.device("cpu"))["state_dict"])
         self.conditional = (context_encoder is not None)
         self.context_encoder = context_encoder
         self.lr = lr

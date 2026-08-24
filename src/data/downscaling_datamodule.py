@@ -1,7 +1,7 @@
 from typing import Any, Dict, Optional
 
 import torch
-from lightning import LightningDataModule
+from pytorch_lightning import LightningDataModule
 from torch.utils.data import DataLoader, Dataset, random_split
 from typing import Dict, List
 

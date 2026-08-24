@@ -1,0 +1,78 @@
+project_name: diffscaler_verification
+output_root: .
+
+# Optional: where normalized verification products are copied for your
+# existing DiffScaler-Belgium inference setup.
+diffscaler_export_root: /home/nshettigar/projects/DiffScaler-belgium/data/italy
+
+raw_inputs:
+  era5_single_levels: ERA5_single_levels_italy_28122014.grib
+  era5_pressure_850: ERA5_pressure_850_italy_28122014.grib
+  cerra: CERRA_28122014.grib
+
+domain:
+  # Change only these two fields for a new geography.
+  name: italy_28122014
+  bbox_wgs84: [5.0, 35.0, 20.0, 48.0]
+  target_crs: EPSG:3035
+
+# Do NOT provide height/width manually anymore.
+# grid.py derives a model-compatible shape automatically.
+lowres:
+  resolution_m: 16000
+
+highres:
+  source: cerra
+  targets: [2mT, UV]
+  resolution_m: 2000
+
+model_grid:
+  # DiffScaler pretrained models use an 8x low->high spatial ratio.
+  expected_scale_factor: 8
+
+  # Conservative common rule for UNET/GAN/LDM:
+  # low-res H/W are rounded upward to multiples of 4.
+  # Therefore high-res H/W become multiples of 32.
+  lowres_multiple: 4
+
+  # Extra WGS84 margin reported for source-data downloads.
+  source_padding_degrees: 0.5
+
+  grid_mode: exact_projected_bounds
+  exact_projected_bounds:
+    - 3910000
+    - 1354000
+    - 5062000
+    - 2698000
+
+dates:
+  start: "2014-12-28 00:00:00"
+  end: "2014-12-28 21:00:00"
+
+temporal_resolution_hours: 3
+
+processing:
+  allow_nan_after_reprojection: false
+
+  # CERRA nearest-neighbour remapping can otherwise silently extrapolate
+  # outside CERRA coverage. Raise if a target pixel is too far from a
+  # CERRA source point.
+  cerra_max_nearest_distance_km: 15.0
+
+  # Missing ssrd/tp timestamps should normally be an error, not silently
+  # replaced with zeros.
+  allow_missing_accumulated_as_zero: false
+
+static_inputs:
+  # These source rasters must cover the FINAL adjusted model grid, which
+  # can be slightly larger than bbox_wgs84.
+  copernicus_dem: /mnt/c/Users/admin/CBRNALERT/data/copernicus_DEM/dem_copernicus_90_europe.tif
+  copernicus_landcover: /mnt/c/Users/admin/CBRNALERT/data/copernicus_landcover/PROBAV_LC100_global_v3.0.1_2015-base_Discrete-Classification-map_EPSG-4326.tif
+
+# IMPORTANT: fixed semantic order from the original Italian DiffScaler
+# land-cover stack. Never remove/reorder a band for a new geography.
+# If a class is absent, its band is simply all zeros.
+landcover:
+  class_order: [20, 30, 40, 50, 60, 70, 80, 90, 111, 114, 115, 116, 124, 125, 126, 200]
+
+allow_empty_landcover_bands: true
