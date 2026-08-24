@@ -1,0 +1,42 @@
+.venv/
+.env
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Logs and generated figures/results
+*.log
+*.png
+/logs/
+/outputs/
+/visualisation_outputs/
+
+# Raw meteorological inputs and indexes
+*.grib
+*.grib2
+*.grb
+*.idx
+
+# Processed tensors, statistics, and model weights
+*.pt
+*.pt.zst
+*.zst
+*.pkl
+*.ckpt
+*.pth
+*.safetensors
+/pretrained_models/
+
+# Generated data products and pipeline workspaces
+*.tif
+*.tiff
+/data/
+/belgium_pipeline/data/
+/belgium_verif_pipeline/data/
+/belgium_verif_pipeline/belgian_2014/
+
+notebooks/old_notebooks/*
+
+scripts/experiment_launcher.sh
+scripts/post_process_launcher.sh

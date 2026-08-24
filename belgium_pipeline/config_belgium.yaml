@@ -1,0 +1,144 @@
+project_name: diffscaler_belgium
+bbox_wgs84: [2.2, 49.0, 6.6, 51.6]
+target_crs: EPSG:3035
+allow_empty_landcover_bands: true
+allow_nan_after_reprojection: false
+plot_each_stage: true
+
+highres:
+  source: "cerra"       # allowed: arome, cerra
+  targets:
+    - "2mT"
+    - "UV"
+  resolution_m: 2000
+  height: 160
+  width: 192
+
+lowres:
+  resolution_m: 16000
+  height: 20
+  width: 24
+
+dates:
+  start: "2023-05-02 00:00:00"
+  end: "2023-05-04 00:00:00"
+
+
+era5:
+  download_buffer_deg: 1.5
+  download_bbox_wgs84: [0.5, 48.0, 8.0, 53.0]
+
+arome:
+  use_fake_v10: true
+  fake_v10_scale: 0.6
+
+cerra:
+  dataset: "reanalysis-cerra-single-levels"
+  data_type: "reanalysis"
+  product_type: "analysis"
+  level_type: "surface_or_atmosphere"
+  data_format: "grib"
+
+  variables:
+    - "2m_temperature"
+    - "10m_wind_speed"
+    - "10m_wind_direction"
+
+  temporal_resolution_hours: 3
+  overwrite_download: true
+
+
+landcover:
+  class_order:
+    - 20
+    - 30
+    - 40
+    - 50
+    - 60
+    - 80
+    - 90
+    - 111
+    - 114
+    - 115
+    - 116
+    - 121
+    - 124
+    - 125
+    - 126
+    - 200
+
+paths:
+  diffscaler_ref: /mnt/c/Users/admin/CBRNALERT/data/diffscaler
+  era5_single_levels_file: /mnt/c/Users/admin/CBRNALERT/data/era5_lowres/era5_single_levels/data.grib
+  era5_850hpa_file: /mnt/c/Users/admin/CBRNALERT/data/era5_lowres/era5_850hPa/data.grib
+  arome_raw: /mnt/c/Users/admin/CBRNALERT/data/aromefiles/AROME_2026060200
+  cerra_raw_file: /mnt/c/Users/admin/CBRNALERT/data/CERRA/cerra_20250502_20250503.grib
+  cerra_processed_2mt_file: "/home/nshettigar/projects/DiffScaler-belgium/belgium_pipeline/data/processed/highres/CERRA_highres_2mT_EPSG3035_2km.pt.zst"
+  cerra_processed_uv_file: "/home/nshettigar/projects/DiffScaler-belgium/belgium_pipeline/data/processed/highres/CERRA_highres_UV_EPSG3035_2km.pt.zst"
+  copernicus_dem: /mnt/c/Users/admin/CBRNALERT/data/copernicus_DEM/dem_copernicus_90_larger.tif
+  copernicus_landcover: /mnt/c/Users/admin/CBRNALERT/data/copernicus_landcover/PROBAV_LC100_global_v3.0.1_2015-base_Discrete-Classification-map_EPSG-4326.tif
+  pipeline_root: /home/nshettigar/projects/DiffScaler-belgium/belgium_pipeline
+  data: /home/nshettigar/projects/DiffScaler-belgium/belgium_pipeline/data
+  raw_cache: /home/nshettigar/projects/DiffScaler-belgium/belgium_pipeline/data/raw
+  intermediate: /home/nshettigar/projects/DiffScaler-belgium/belgium_pipeline/data/intermediate
+  processed: /home/nshettigar/projects/DiffScaler-belgium/belgium_pipeline/data/processed
+  metadata: /home/nshettigar/projects/DiffScaler-belgium/belgium_pipeline/data/metadata
+  reports: /home/nshettigar/projects/DiffScaler-belgium/belgium_pipeline/data/reports
+  plots: /home/nshettigar/projects/DiffScaler-belgium/belgium_pipeline/data/reports/plots
+  logs: /home/nshettigar/projects/DiffScaler-belgium/belgium_pipeline/data/logs
+  model_data_normalized: /home/nshettigar/projects/DiffScaler-belgium/data/belgium/processed_normalized
+  model_metadata_dir: /home/nshettigar/projects/DiffScaler-belgium/data/belgium/metadata
+
+reference_files:
+  dem_tif: /mnt/c/Users/admin/CBRNALERT/data/diffscaler/dtm_2km_domain_trim_EPSG3035.tif
+  landcover_tif: /mnt/c/Users/admin/CBRNALERT/data/diffscaler/land_cover_classes_2km_domain_trim_EPSG3035.tif
+  latitude_tif: /mnt/c/Users/admin/CBRNALERT/data/diffscaler/lat_2km_domain_trim_EPSG3035.tif
+  geojson: /mnt/c/Users/admin/CBRNALERT/data/diffscaler/borders_domain_EPSG3035.geojson
+
+
+normalize_inputs:
+  metadata_in: metadata/metadata_belgium.csv
+  metadata_out: metadata/metadata_belgium_normalized.csv
+
+  norm_file: processed/normalization_era5_arome_belgium.pkl
+
+  output_lowres_dir: processed_normalized/lowres
+  output_highres_dir: processed_normalized/highres
+
+  model_data_dir: /home/nshettigar/projects/DiffScaler-belgium/data/belgium
+
+  lowres_group: lowres
+  highres_group: highres
+
+  lowres_vars:
+    - PMSL
+    - 2mT
+    - dp2mT
+    - U10
+    - SNDPT
+    - V10
+    - Q850
+    - SST
+    - SSRadIn
+    - T850
+    - TP
+    - U850
+    - V850
+    - W850
+
+
+outputs:
+  grid_json: grid_definition.json
+  lowres_dir: lowres
+  highres_dir: highres
+  static_dir: static
+  era5_lowres_ptzst: era5_lowres_16km_epsg3035.pt.zst
+  arome_2mt_ptzst: AROME_highres_2mT_EPSG3035_2km.pt.zst
+  arome_uv_ptzst: AROME_highres_UV_EPSG3035_2km.pt.zst
+  dem_tif: belgium_dem_2km_epsg3035.tif
+  latitude_tif: belgium_latitude_2km_epsg3035.tif
+  landcover_class_tif: belgium_landcover_class_ids_2km_epsg3035.tif
+  landcover_16band_tif: belgium_landcover_16band_2km_epsg3035.tif
+  landcover_mapping_csv: belgium_landcover_diffscaler_band_mapping.csv
+  geojson: borders_belgium_EPSG3035.geojson
+  normalization_pkl: normalization_era5_arome_belgium.pkl

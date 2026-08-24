@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label": "DiffScaler: grid", "type": "shell", "command": "python run_pipeline.py --config config_belgium.yaml --stage grid", "problemMatcher": []},
+    {"label": "DiffScaler: validate", "type": "shell", "command": "python run_pipeline.py --config config_belgium.yaml --stage validate", "problemMatcher": []},
+    {"label": "DiffScaler: all", "type": "shell", "command": "python run_pipeline.py --config config_belgium.yaml --stage all", "problemMatcher": []}
+  ]
+}
